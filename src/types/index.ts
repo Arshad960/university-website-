@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
-export type UserRole = "admin" | "teacher" | "student";
+// Database types are the single source of truth for roles and table shapes.
+export type * from "./database";
 
 export interface NavItem {
   label: string;

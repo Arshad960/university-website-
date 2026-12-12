@@ -1,13 +1,18 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import type { Database } from "@/types/database";
 import { requireSupabaseConfig } from "./config";
 
-/** Supabase client for Server Components, Route Handlers and Server Actions. */
+/**
+ * Typed Supabase client for Server Components, Route Handlers and Server
+ * Actions. It acts as the signed-in user (via cookies), so Row Level Security
+ * applies. It does NOT use the service-role key.
+ */
 export async function createClient() {
-  const { url, anonKey } = requireSupabaseConfig();
+  const { url, key } = requireSupabaseConfig();
   const cookieStore = await cookies();
 
-  return createServerClient(url, anonKey, {
+  return createServerClient<Database>(url, key, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

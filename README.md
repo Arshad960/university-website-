@@ -3,12 +3,14 @@
 Final Year Project. This repository contains the **web application** (Next.js).
 AI modules are developed separately and will integrate through APIs later.
 
-## Status: Phase 1 (UI foundation)
+## Status: Phase 2 (database) complete
 
-Built and verified: project setup, design system, layouts, and page structure.
+- Phase 1: project setup, design system, layouts and page structure.
+- Phase 2: Supabase schema, Row Level Security, typed clients and a service layer.
+  Setup guide: [PHASE-2-SETUP.md](PHASE-2-SETUP.md).
 
-Not built yet (no fake versions exist): authentication, database, real data,
-role enforcement. Dashboards show empty states until Supabase is connected.
+Not built yet (no fake versions exist): authentication, route protection and real
+data on the dashboards. Dashboards show empty states until Phase 3 and later.
 
 ## Tech stack
 
@@ -26,7 +28,8 @@ cp .env.example .env.local   # fill in Supabase values (not needed to view the U
 npm run dev                  # http://localhost:3000
 ```
 
-Other scripts: `npm run build`, `npm run lint`, `npm run typecheck`.
+Other scripts: `npm run build`, `npm run lint`, `npm run typecheck`, `npm run db:verify`
+(checks your Supabase connection; see PHASE-2-SETUP.md).
 
 ## Routes
 
@@ -48,9 +51,11 @@ src/
   features/     Feature modules (auth, admin, teacher, student, profile, dashboard)
   hooks/        Shared React hooks
   lib/          Utilities, constants, Supabase client helpers
-  services/     Data-access layer (empty until Phase 2)
+  services/     Data-access layer (students, teachers, classes, subjects, exams, marks, results)
   types/        Shared TypeScript types
 public/         Static assets
+supabase/       SQL migrations and the RLS test
+scripts/        Helper scripts (db:verify)
 ```
 
 ## Environment variables
