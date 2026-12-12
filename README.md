@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SRMS — Student Result Management System
 
-## Getting Started
+Final Year Project. This repository contains the **web application** (Next.js).
+AI modules are developed separately and will integrate through APIs later.
 
-First, run the development server:
+## Status: Phase 1 (UI foundation)
+
+Built and verified: project setup, design system, layouts, and page structure.
+
+Not built yet (no fake versions exist): authentication, database, real data,
+role enforcement. Dashboards show empty states until Supabase is connected.
+
+## Tech stack
+
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 ·
+Supabase (`@supabase/supabase-js`, `@supabase/ssr`) · PostgreSQL (via Supabase) ·
+Lucide React · Recharts
+
+## Run locally
+
+Requires Node.js 20+ and npm.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # fill in Supabase values (not needed to view the UI)
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Other scripts: `npm run build`, `npm run lint`, `npm run typecheck`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Route | Page |
+| --- | --- |
+| `/login` | Sign-in (validation only; sign-in not connected) |
+| `/admin`, `/teacher`, `/student` | Role dashboards (layout only) |
+| `/admin/profile`, `/teacher/profile`, `/student/profile` | Profile |
+| anything else | 404 page |
 
-## Learn More
+The dashboards are open to anyone until Phase 3 adds authentication.
 
-To learn more about Next.js, take a look at the following resources:
+## Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+  app/          Routes, layouts, global styles, fonts
+  components/   Reusable UI (ui/), app frame (layout/), charts (charts/)
+  features/     Feature modules (auth, admin, teacher, student, profile, dashboard)
+  hooks/        Shared React hooks
+  lib/          Utilities, constants, Supabase client helpers
+  services/     Data-access layer (empty until Phase 2)
+  types/        Shared TypeScript types
+public/         Static assets
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Environment variables
 
-## Deploy on Vercel
+See `.env.example`. Never commit `.env.local`. The service-role key, when
+added, must stay server-side (no `NEXT_PUBLIC_` prefix).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Fonts
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Inter and Plus Jakarta Sans are self-hosted in `src/app/fonts` (SIL Open Font
+License) so builds do not need network access to Google Fonts.
