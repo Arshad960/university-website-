@@ -410,3 +410,8 @@ select rls_test.as_postgres();
 select current_setting('rls_test.passed') || ' RLS checks passed (all changes rolled back)' as result;
 
 rollback;
+
+-- The Supabase SQL Editor shows only the LAST statement's result, so end with
+-- a visible message. It is reached only if every check above passed: a failed
+-- check raises an error and stops the script before this line.
+select 'RLS VERIFICATION PASSED: every check succeeded and all test data was rolled back' as result;

@@ -108,6 +108,18 @@ Every line should say `PASS`. It checks that:
 
 If something fails, the line underneath tells you what to do.
 
+Expected output when everything is right:
+
+```
+  PASS  Project URL looks valid (xxxx.supabase.co)
+  PASS  Key is a publishable key
+  PASS  Database reachable and migrations applied (server time ...)
+  PASS  profiles: signed-out access is blocked
+  ... (one PASS line for each of the 11 tables)
+
+All checks passed. ...
+```
+
 ## 6. Test the RLS policies
 
 The test creates its own temporary users and data, checks what each role can
@@ -116,7 +128,7 @@ nothing behind.
 
 1. **SQL Editor -> New query.**
 2. Paste all of `supabase/tests/rls_verification.sql` and click **Run**.
-3. Success: the result shows `83 RLS checks passed (all changes rolled back)`.
+3. Success: the result shows `RLS VERIFICATION PASSED: every check succeeded and all test data was rolled back`.
 4. Failure: you get an error starting with `FAIL` that names the check. Nothing
    is saved in that case either.
 
