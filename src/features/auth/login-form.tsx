@@ -14,12 +14,13 @@ const initialState: AuthFormState = {};
  * Email and password sign-in. Validation and authentication run on the
  * server (see actions.ts); this component only shows the result.
  */
-export function LoginForm({ next }: { next?: string }) {
+export function LoginForm({ next, portal }: { next?: string; portal: string }) {
   const [state, formAction, pending] = useActionState(signIn, initialState);
   const [showPassword, setShowPassword] = useState(false);
 
   return (
     <form action={formAction} noValidate className="space-y-5">
+      <input type="hidden" name="portal" value={portal} />
       {next && <input type="hidden" name="next" value={next} />}
 
       <Input

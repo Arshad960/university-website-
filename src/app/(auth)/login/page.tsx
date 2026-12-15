@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
-import { BadgeCheck, BookOpenCheck, LayoutDashboard } from "lucide-react";
+import Link from "next/link";
+import { BadgeCheck, BookOpenCheck, GraduationCap, LayoutDashboard, ShieldCheck, Users } from "lucide-react";
+import { parsePortal, portalFromNext } from "@/lib/auth/routes";
+import { cn } from "@/lib/utils";
 import { Alert } from "@/components/ui/alert";
 import { Logo } from "@/components/ui/logo";
 import { LoginForm } from "@/features/auth/login-form";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = { title: "Sign in" };
+
+const PORTALS = [
+  { role: "student", label: "Student", icon: GraduationCap },
+  { role: "teacher", label: "Teacher", icon: Users },
+  { role: "admin", label: "Admin", icon: ShieldCheck },
+] as const;
 
 const SCOPE = [
   { icon: LayoutDashboard, text: "Separate portals for admins, teachers and students" },
@@ -36,9 +45,13 @@ const NOTICES: Record<string, { variant: "warning" | "danger"; text: string }> =
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; next?: string }>;
+  searchParams: Promise<{ error?: string; next?: string; portal?: string }>;
 }) {
-  const { error, next } = await searchParams;
+  const { error, next, portal: portalParam } = await searchParams;
+  const portal = portalParam ? parsePortal(portalParam) : (portalFromNext(next) ?? "student");
+  // Only keep a `next` that belongs to the selected portal.
+  const safeNext = next && portalFromNext(next) === portal ? next : undefined;
+  const portalInfo = PORTALS.find((p) => p.role === portal)!;
   const notice = error ? NOTICES[error] : undefined;
   const configMissing = !isSupabaseConfigured() && error !== "config";
 
@@ -86,10 +99,27 @@ export default async function LoginPage({
         <div className="w-full max-w-md">
           <Logo className="mb-8 lg:hidden" />
 
-          <h1 className="text-3xl font-bold text-ink">Welcome back</h1>
+          <h1 className="text-3xl font-bold text-ink">{portalInfo.label} portal</h1>
           <p className="mt-2 text-sm text-ink-muted">
-            Sign in to your university account to continue.
+            Sign in with your {portalInfo.label.toLowerCase()} account to continue.
           </p>
+
+          <nav aria-label="Choose portal" className="mt-6 grid grid-cols-3 gap-2 rounded-xl bg-slate-100 p-1">
+            {PORTALS.map(({ role, label, icon: Icon }) => (
+              <Link
+                key={role}
+                href={`/login?portal=${role}`}
+                aria-current={role === portal ? "page" : undefined}
+                className={cn(
+                  "flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  role === portal ? "bg-white text-ink shadow-sm" : "text-ink-muted hover:text-ink",
+                )}
+              >
+                <Icon className="size-4" aria-hidden />
+                {label}
+              </Link>
+            ))}
+          </nav>
 
           {notice && (
             <Alert variant={notice.variant} className="mt-6">
@@ -103,7 +133,7 @@ export default async function LoginPage({
           )}
 
           <div className="mt-8">
-            <LoginForm next={next} />
+            <LoginForm next={safeNext} portal={portal} />
           </div>
 
           <p className="mt-8 text-center text-sm text-ink-muted">

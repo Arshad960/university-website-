@@ -5,6 +5,8 @@ import {
   areaForPath,
   decideAccess,
   needsProfile,
+  parsePortal,
+  portalFromNext,
   postLoginPath,
   safeNextPath,
   type AccessProfile,
@@ -154,5 +156,21 @@ describe("decideAccess", () => {
       decideAccess({ pathname: "/admin", authenticated: true, profile: null, profileLookupFailed: true }),
       { type: "unavailable" },
     );
+  });
+});
+
+describe("portal selection", () => {
+  it("accepts the three portals and defaults to student", () => {
+    assert.equal(parsePortal("admin"), "admin");
+    assert.equal(parsePortal("teacher"), "teacher");
+    assert.equal(parsePortal("student"), "student");
+    assert.equal(parsePortal("root"), "student");
+    assert.equal(parsePortal(null), "student");
+  });
+  it("preselects the portal a next path belongs to", () => {
+    assert.equal(portalFromNext("/admin/profile"), "admin");
+    assert.equal(portalFromNext("/teacher"), "teacher");
+    assert.equal(portalFromNext("/elsewhere"), null);
+    assert.equal(portalFromNext(undefined), null);
   });
 });

@@ -1,10 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { LOGIN_PATH, postLoginPath } from "@/lib/auth/routes";
+import { LOGIN_PATH, parsePortal, postLoginPath } from "@/lib/auth/routes";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { AuthFormState } from "./types";
+
+const PORTAL_NAME = { admin: "an admin", teacher: "a teacher", student: "a student" } as const;
+const PORTAL_NAME_SHORT = { admin: "Admin", teacher: "Teacher", student: "Student" } as const;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -22,6 +25,7 @@ export async function signIn(
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const next = formData.get("next");
+  const portal = parsePortal(String(formData.get("portal") ?? ""));
 
   const fieldErrors: NonNullable<AuthFormState["fieldErrors"]> = {};
   if (!email) fieldErrors.email = "Enter your email address.";
@@ -42,6 +46,9 @@ export async function signIn(
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error || !data.user) {
+    // Log the error CODE only (never the password or keys) so a wrong key or
+    // URL can be told apart from a wrong password in the Vercel function logs.
+    if (error) console.error("[signIn] Supabase Auth error:", error.status, error.code ?? error.name);
     return { email, error: describeSignInError(error) };
   }
 
@@ -75,6 +82,15 @@ export async function signIn(
     };
   }
 
+  // Each portal only admits its own role.
+  if (profile.role !== portal) {
+    await supabase.auth.signOut();
+    return {
+      email,
+      error: `This account is not ${PORTAL_NAME[portal]}. Choose the ${PORTAL_NAME_SHORT[profile.role]} portal above to sign in.`,
+    };
+  }
+
   // redirect() throws to end the action, so it must stay outside any try/catch.
   redirect(postLoginPath(profile.role, typeof next === "string" ? next : null));
 }
@@ -94,6 +110,14 @@ function describeSignInError(error: { code?: string; status?: number; name?: str
   }
   if (error?.code === "email_not_confirmed") {
     return "Please confirm your email address before signing in.";
+  }
+  if (
+    error?.code === "invalid_api_key" ||
+    error?.code === "no_api_key" ||
+    error?.status === 401 ||
+    error?.status === 404
+  ) {
+    return "Sign-in is not set up correctly (the Supabase URL or key is wrong). Please contact the site administrator.";
   }
   if (error?.name === "AuthRetryableFetchError") {
     return "We could not reach the server. Check your connection and try again.";

@@ -14,6 +14,16 @@ export const ROLES: readonly Role[] = ["admin", "teacher", "student"];
 
 export const LOGIN_PATH = "/login";
 
+/** Reads the portal chosen on the login page (?portal=...). Defaults to student. */
+export function parsePortal(value: string | null | undefined): Role {
+  return (ROLES as readonly string[]).includes(value ?? "") ? (value as Role) : "student";
+}
+
+/** Which portal a `next` path points at, so the login page can preselect it. */
+export function portalFromNext(next: string | null | undefined): Role | null {
+  return next && next.startsWith("/") ? areaForPath(next) : null;
+}
+
 /** Landing page of each role's area. */
 export const HOME_PATH: Record<Role, string> = {
   admin: "/admin",
