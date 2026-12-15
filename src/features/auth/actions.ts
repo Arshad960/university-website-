@@ -122,6 +122,9 @@ function describeSignInError(error: { code?: string; status?: number; name?: str
   if (error?.name === "AuthRetryableFetchError") {
     return "We could not reach the server. Check your connection and try again.";
   }
-  // invalid_credentials and everything else: deliberately one generic message.
-  return "Invalid email or password.";
+  // Same wording for a wrong email and a wrong password (no account discovery).
+  // The short code is safe to show and tells a real credentials failure apart
+  // from other problems.
+  const code = error?.code ?? error?.name;
+  return code ? `Invalid email or password. (${code})` : "Invalid email or password.";
 }
