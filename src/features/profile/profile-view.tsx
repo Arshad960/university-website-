@@ -1,22 +1,42 @@
-import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+import { InfoList, type InfoItem } from "@/components/ui/info-list";
 import { PageHeader } from "@/components/ui/page-header";
 import { ROLE_LABEL } from "@/lib/constants/app";
-import type { UserRole } from "@/types";
+import { formatDate } from "@/lib/format";
+import type { CurrentProfile } from "@/lib/auth/session";
+import type { MyEnrollment } from "@/services/student-portal";
+import { ProfileForm } from "./profile-form";
 
 interface ProfileViewProps {
-  role: UserRole;
+  profile: CurrentProfile;
+  /** Students only: shows class, section and academic year. */
+  enrollment?: MyEnrollment | null;
 }
 
-/**
- * Profile layout shared by all roles. Fields are read-only placeholders
- * until authentication and the profiles table exist (Phases 2-3).
- */
-export function ProfileView({ role }: ProfileViewProps) {
+/** Read-only account facts plus the few fields a user may edit. */
+export function ProfileView({ profile, enrollment }: ProfileViewProps) {
+  const items: InfoItem[] = [
+    { label: "Full name", value: profile.full_name },
+    { label: "Email address", value: profile.email },
+    { label: "Role", value: ROLE_LABEL[profile.role] },
+  ];
+
+  if (profile.role === "student") {
+    items.push(
+      { label: "Student ID", value: profile.registration_no },
+      { label: "Roll number", value: enrollment?.rollNo },
+      { label: "Class", value: enrollment?.class.name },
+      { label: "Section", value: enrollment?.section?.name },
+      { label: "Academic year", value: enrollment?.academicYear.name },
+    );
+  }
+  if (profile.role === "teacher") {
+    items.push({ label: "Employee ID", value: profile.employee_no });
+  }
+  items.push({ label: "Member since", value: formatDate(profile.created_at) });
+
   return (
     <>
       <PageHeader
@@ -24,47 +44,51 @@ export function ProfileView({ role }: ProfileViewProps) {
         description="Your account details and contact information."
       />
 
-      <Alert variant="info" title="Profile data is not connected yet">
-        Account details load after sign-in is built. The form below is disabled
-        until then.
-      </Alert>
-
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-1">
           <CardContent className="flex flex-col items-center py-8 text-center">
-            <Avatar size="lg" name={ROLE_LABEL[role]} />
+            <Avatar size="lg" name={profile.full_name} />
             <p className="mt-4 font-display text-lg font-bold text-ink">
-              Not signed in
+              {profile.full_name}
             </p>
-            <Badge variant="brand" className="mt-2">
-              {ROLE_LABEL[role]}
-            </Badge>
+            <p className="mt-1 break-all text-sm text-ink-muted">{profile.email}</p>
+            <div className="mt-3 flex flex-wrap justify-center gap-2">
+              <Badge variant="brand">{ROLE_LABEL[profile.role]}</Badge>
+              <Badge variant={profile.is_active ? "success" : "danger"}>
+                {profile.is_active ? "Active" : "Inactive"}
+              </Badge>
+            </div>
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Personal information</CardTitle>
-            <CardDescription>
-              You will be able to update these details once you are signed in.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form className="space-y-5" aria-label="Profile details">
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Input label="Full name" placeholder="—" disabled />
-                <Input label="Email address" type="email" placeholder="—" disabled />
-                <Input label="Phone number" type="tel" placeholder="—" disabled />
-                <Input label="Department" placeholder="—" disabled />
-              </div>
-              <div className="flex justify-end">
-                <Button type="submit" disabled>
-                  Save changes
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+        <div className="space-y-6 lg:col-span-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Account details</CardTitle>
+              <CardDescription>
+                Your name, email, ID numbers and role can only be changed by an
+                administrator.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <InfoList items={items} />
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Personal details</CardTitle>
+              <CardDescription>You can update these yourself.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ProfileForm
+                phone={profile.phone}
+                dateOfBirth={profile.date_of_birth}
+                gender={profile.gender}
+              />
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </>
   );

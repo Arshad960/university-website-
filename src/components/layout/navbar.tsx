@@ -1,24 +1,21 @@
-import Link from "next/link";
-import { LogOut, Menu, Shield, GraduationCap, BookOpen } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { signOut } from "@/features/auth/actions";
 import { ROLE_LABEL } from "@/lib/constants/app";
 import type { UserRole } from "@/types";
 
-const ROLE_ICON = {
-  admin: Shield,
-  teacher: BookOpen,
-  student: GraduationCap,
-} satisfies Record<UserRole, typeof Shield>;
+export interface NavbarUser {
+  fullName: string;
+  email: string | null;
+}
 
 interface NavbarProps {
   role: UserRole;
+  user: NavbarUser;
   onMenuClick: () => void;
 }
 
-export function Navbar({ role, onMenuClick }: NavbarProps) {
-  const RoleIcon = ROLE_ICON[role];
-
+export function Navbar({ role, user, onMenuClick }: NavbarProps) {
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-white/85 px-4 backdrop-blur sm:px-6 lg:px-8">
       <button
@@ -33,22 +30,21 @@ export function Navbar({ role, onMenuClick }: NavbarProps) {
       <p className="text-sm font-semibold text-ink">{ROLE_LABEL[role]} portal</p>
 
       <div className="ml-auto flex items-center gap-3">
-        <Badge variant="warning" className="hidden sm:inline-flex">
-          Preview · not signed in
-        </Badge>
-        <Link
-          href="/login"
-          className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium text-ink-muted hover:bg-slate-100 hover:text-ink"
-        >
-          <LogOut className="size-4" aria-hidden />
-          <span className="hidden sm:inline">Sign-in page</span>
-          <span className="sr-only sm:hidden">Sign-in page</span>
-        </Link>
-        <Avatar
-          size="sm"
-          icon={<RoleIcon className="size-4" aria-hidden />}
-          className="shrink-0"
-        />
+        <div className="hidden min-w-0 text-right sm:block">
+          <p className="truncate text-sm font-semibold text-ink">{user.fullName}</p>
+          <p className="truncate text-xs text-ink-muted">{ROLE_LABEL[role]}</p>
+        </div>
+        <Avatar size="sm" name={user.fullName} className="shrink-0" />
+        <form action={signOut}>
+          <button
+            type="submit"
+            className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium text-ink-muted hover:bg-slate-100 hover:text-ink"
+          >
+            <LogOut className="size-4" aria-hidden />
+            <span className="hidden sm:inline">Sign out</span>
+            <span className="sr-only sm:hidden">Sign out</span>
+          </button>
+        </form>
       </div>
     </header>
   );

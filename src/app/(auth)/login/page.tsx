@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { BadgeCheck, BookOpenCheck, LayoutDashboard } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
 import { Logo } from "@/components/ui/logo";
 import { LoginForm } from "@/features/auth/login-form";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const metadata: Metadata = { title: "Sign in" };
-
-const PREVIEW_LINKS = [
-  { label: "Admin", href: "/admin" },
-  { label: "Teacher", href: "/teacher" },
-  { label: "Student", href: "/student" },
-];
 
 const SCOPE = [
   { icon: LayoutDashboard, text: "Separate portals for admins, teachers and students" },
@@ -18,7 +13,35 @@ const SCOPE = [
   { icon: BadgeCheck, text: "Verifiable PDF result cards" },
 ];
 
-export default function LoginPage() {
+/** Messages for the ?error= codes the middleware and layouts redirect with. */
+const NOTICES: Record<string, { variant: "warning" | "danger"; text: string }> = {
+  inactive: {
+    variant: "danger",
+    text: "This account has been deactivated. Please contact an administrator.",
+  },
+  no_profile: {
+    variant: "danger",
+    text: "Your account has no profile yet. Please contact an administrator.",
+  },
+  unavailable: {
+    variant: "warning",
+    text: "We could not load your account just now. Please try signing in again.",
+  },
+  config: {
+    variant: "warning",
+    text: "Supabase is not configured. Add your project URL and key to .env.local (see PHASE-2-SETUP.md).",
+  },
+};
+
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; next?: string }>;
+}) {
+  const { error, next } = await searchParams;
+  const notice = error ? NOTICES[error] : undefined;
+  const configMissing = !isSupabaseConfigured() && error !== "config";
+
   return (
     <div className="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
@@ -68,30 +91,25 @@ export default function LoginPage() {
             Sign in to your university account to continue.
           </p>
 
+          {notice && (
+            <Alert variant={notice.variant} className="mt-6">
+              {notice.text}
+            </Alert>
+          )}
+          {configMissing && (
+            <Alert variant="warning" className="mt-6">
+              {NOTICES.config.text}
+            </Alert>
+          )}
+
           <div className="mt-8">
-            <LoginForm />
+            <LoginForm next={next} />
           </div>
 
-          <div className="mt-10 rounded-xl border border-dashed border-line bg-white/60 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
-              Development preview
-            </p>
-            <p className="mt-1 text-sm text-ink-muted">
-              Sign-in isn&apos;t built yet. Open the dashboard layouts directly
-              (no authentication; removed in Phase 3):
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {PREVIEW_LINKS.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm font-medium text-brand-700 shadow-sm hover:bg-brand-50"
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          </div>
+          <p className="mt-8 text-center text-sm text-ink-muted">
+            Accounts are created by your school administrator. Forgot your
+            password? Please ask them to reset it.
+          </p>
         </div>
       </main>
     </div>

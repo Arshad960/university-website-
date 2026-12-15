@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "db:verify": "node --env-file=.env.local scripts/verify-db.mjs"
+    "db:verify": "node --env-file=.env.local scripts/verify-db.mjs",
+    "test": "node --test --experimental-strip-types src/lib/auth/routes.test.ts",
+    "type-check": "tsc --noEmit"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -17,3 +17,5 @@ export * from "./exams";
 export * from "./marks";
 export * from "./results";
 export { checkDatabaseConnection } from "./health";
+
+export * from "./student-portal";

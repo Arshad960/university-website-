@@ -67,8 +67,9 @@ export const NAVIGATION: Record<UserRole, NavSection[]> = {
     {
       title: "Academics",
       items: [
-        { label: "My Results", href: "/student/results", icon: FileText, soon: true },
-        { label: "Attendance", href: "/student/attendance", icon: CalendarCheck, soon: true },
+        { label: "My Courses", href: "/student/courses", icon: BookOpen },
+        { label: "My Results", href: "/student/results", icon: FileText },
+        { label: "Attendance", href: "/student/attendance", icon: CalendarCheck },
         { label: "Assignments", href: "/student/assignments", icon: ClipboardList, soon: true },
         { label: "Notices", href: "/student/notices", icon: Megaphone, soon: true },
       ],

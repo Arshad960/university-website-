@@ -67,3 +67,7 @@ added, must stay server-side (no `NEXT_PUBLIC_` prefix).
 
 Inter and Plus Jakarta Sans are self-hosted in `src/app/fonts` (SIL Open Font
 License) so builds do not need network access to Google Fonts.
+
+
+## Phase 3
+Dashboards are protected by Supabase Auth and roles. See `PHASE-3-SETUP.md`. Scripts: `npm test`, `npm run type-check`.

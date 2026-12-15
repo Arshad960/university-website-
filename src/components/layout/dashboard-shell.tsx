@@ -2,17 +2,18 @@
 
 import type { ReactNode } from "react";
 import { MobileSidebar, SidebarContent } from "./sidebar";
-import { Navbar } from "./navbar";
+import { Navbar, type NavbarUser } from "./navbar";
 import { useDisclosure } from "@/hooks/use-disclosure";
 import type { UserRole } from "@/types";
 
 interface DashboardShellProps {
   role: UserRole;
+  user: NavbarUser;
   children: ReactNode;
 }
 
 /** Sidebar + navbar frame shared by every role's pages. */
-export function DashboardShell({ role, children }: DashboardShellProps) {
+export function DashboardShell({ role, user, children }: DashboardShellProps) {
   const nav = useDisclosure();
 
   return (
@@ -31,7 +32,7 @@ export function DashboardShell({ role, children }: DashboardShellProps) {
       <MobileSidebar role={role} open={nav.open} onClose={nav.onClose} />
 
       <div className="lg:pl-64">
-        <Navbar role={role} onMenuClick={nav.onOpen} />
+        <Navbar role={role} user={user} onMenuClick={nav.onOpen} />
         <main
           id="main"
           className="mx-auto w-full max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"

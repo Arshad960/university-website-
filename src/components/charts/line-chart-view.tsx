@@ -31,7 +31,7 @@ export function LineChartView({
   xKey,
   series,
   emptyTitle = "No data yet",
-  emptyDescription = "This chart fills in once the database is connected.",
+  emptyDescription = "This chart fills in once there is data to show.",
 }: LineChartViewProps) {
   if (data.length === 0) {
     return (

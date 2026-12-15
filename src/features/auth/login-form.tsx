@@ -1,52 +1,37 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useActionState, useState } from "react";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { signIn } from "./actions";
+import type { AuthFormState } from "./types";
 
-interface FieldErrors {
-  email?: string;
-  password?: string;
-}
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const initialState: AuthFormState = {};
 
 /**
- * Login form with client-side validation only.
- * Sign-in itself is NOT connected; it is added in Phase 3 (Supabase Auth).
+ * Email and password sign-in. Validation and authentication run on the
+ * server (see actions.ts); this component only shows the result.
  */
-export function LoginForm() {
-  const [errors, setErrors] = useState<FieldErrors>({});
+export function LoginForm({ next }: { next?: string }) {
+  const [state, formAction, pending] = useActionState(signIn, initialState);
   const [showPassword, setShowPassword] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const email = String(form.get("email") ?? "").trim();
-    const password = String(form.get("password") ?? "");
-
-    const nextErrors: FieldErrors = {};
-    if (!email) nextErrors.email = "Enter your email address.";
-    else if (!EMAIL_PATTERN.test(email)) nextErrors.email = "Enter a valid email address.";
-    if (!password) nextErrors.password = "Enter your password.";
-
-    setErrors(nextErrors);
-    setSubmitted(Object.keys(nextErrors).length === 0);
-  }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form action={formAction} noValidate className="space-y-5">
+      {next && <input type="hidden" name="next" value={next} />}
+
       <Input
         name="email"
         type="email"
         label="Email address"
         placeholder="you@university.edu"
         autoComplete="email"
+        defaultValue={state.email}
+        key={state.email ?? "email"}
         leading={<Mail className="size-4" aria-hidden />}
-        error={errors.email}
+        error={state.fieldErrors?.email}
       />
 
       <Input
@@ -56,7 +41,7 @@ export function LoginForm() {
         placeholder="Enter your password"
         autoComplete="current-password"
         leading={<Lock className="size-4" aria-hidden />}
-        error={errors.password}
+        error={state.fieldErrors?.password}
         trailing={
           <button
             type="button"
@@ -74,15 +59,10 @@ export function LoginForm() {
         }
       />
 
-      {submitted && (
-        <Alert variant="warning" title="Sign-in is not connected yet">
-          Your details look valid, but authentication is added in Phase 3.
-          Nothing was sent anywhere.
-        </Alert>
-      )}
+      {state.error && <Alert variant="danger">{state.error}</Alert>}
 
-      <Button type="submit" size="lg" className="w-full">
-        Sign in
+      <Button type="submit" size="lg" className="w-full" loading={pending}>
+        {pending ? "Signing in…" : "Sign in"}
       </Button>
     </form>
   );
